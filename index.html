@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOP Cost Projection Analysis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .metric-title {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        
+        .metric-subtitle {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+        
+        .cost-highlight {
+            color: #10b981;
+        }
+        
+        .charts-section {
+            margin: 40px 0;
+        }
+        
+        .chart-container {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .tables-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .table-container {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .table-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        th {
+            background: #1e293b;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            font-weight: 500;
+        }
+        
+        .cost-cell {
+            color: #10b981;
+            font-weight: 700;
+        }
+        
+        .insights {
+            background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        
+        .insights h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .insights h3::before {
+            content: "💡";
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .insight-list {
+            list-style: none;
+        }
+        
+        .insight-list li {
+            margin-bottom: 15px;
+            padding-left: 25px;
+            position: relative;
+            color: #92400e;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+        
+        .insight-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #059669;
+            font-weight: 700;
+        }
+        
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SOP Generation Cost Analysis</h1>
+            <p>Comprehensive Financial Projection for AI-Powered SOP Creation</p>
+        </div>
+        
+        <div class="content">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-title">Current Model</div>
+                    <div class="metric-value">Gemini 2.5</div>
+                    <div class="metric-subtitle">Flash Edition</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Cost per SOP</div>
+                    <div class="metric-value cost-highlight">$0.000536</div>
+                    <div class="metric-subtitle">Extremely Low Unit Cost</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Total Tokens</div>
+                    <div class="metric-value">1,158</div>
+                    <div class="metric-subtitle">433 Input + 725 Output</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">Scalability</div>
+                    <div class="metric-value">Unlimited</div>
+                    <div class="metric-subtitle">Cost Negligible vs Value</div>
+                </div>
+            </div>
+            
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-title">Monthly Cost Projection by SOP Volume</div>
+                    <canvas id="monthlyChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="tables-grid">
+                <div class="table-container">
+                    <div class="table-title">Monthly Projections</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SOPs/Month</th>
+                                <th>Monthly Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>100</td>
+                                <td class="cost-cell">$0.05</td>
+                            </tr>
+                            <tr>
+                                <td>500</td>
+                                <td class="cost-cell">$0.27</td>
+                            </tr>
+                            <tr>
+                                <td>1,000</td>
+                                <td class="cost-cell">$0.54</td>
+                            </tr>
+                            <tr>
+                                <td>5,000</td>
+                                <td class="cost-cell">$2.68</td>
+                            </tr>
+                            <tr>
+                                <td>10,000</td>
+                                <td class="cost-cell">$5.36</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-title">Annual Projections</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SOPs/Year</th>
+                                <th>Annual Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1,200</td>
+                                <td class="cost-cell">$0.64</td>
+                            </tr>
+                            <tr>
+                                <td>6,000</td>
+                                <td class="cost-cell">$3.22</td>
+                            </tr>
+                            <tr>
+                                <td>12,000</td>
+                                <td class="cost-cell">$6.43</td>
+                            </tr>
+                            <tr>
+                                <td>60,000</td>
+                                <td class="cost-cell">$32.14</td>
+                            </tr>
+                            <tr>
+                                <td>120,000</td>
+                                <td class="cost-cell">$64.29</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="insights">
+                <h3>Key Business Insights</h3>
+                <ul class="insight-list">
+                    <li>The per-unit cost of <span class="highlight">$0.000536</span> is extremely low, enabling aggressive scaling without cost concerns</li>
+                    <li>Even at <span class="highlight">10,000 SOPs monthly</span>, total API costs are only <span class="highlight">$5.36</span> — essentially negligible</li>
+                    <li>Cost remains insignificant until reaching <span class="highlight">hundreds of thousands</span> of SOPs per month</li>
+                    <li>Primary investments should focus on <span class="highlight">traffic acquisition, marketing, and user experience</span> rather than LLM costs</li>
+                    <li>This cost structure enables competitive pricing while maintaining healthy profit margins</li>
+                    <li>Scalability is virtually unlimited from a cost perspective, supporting aggressive growth strategies</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Monthly Chart
+        const ctx1 = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['100 SOPs', '500 SOPs', '1K SOPs', '5K SOPs', '10K SOPs'],
+                datasets: [{
+                    label: 'Monthly Cost ($)',
+                    data: [0.05, 0.27, 0.54, 2.68, 5.36],
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(2);
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0,0,0,0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
